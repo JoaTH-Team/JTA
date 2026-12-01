@@ -26,6 +26,22 @@ class FPS extends TextField
 	 */
 	var times:Array<Float> = [];
 
+	/**
+	 * How often the text is refreshed, in milliseconds. Changing the text re-lays out this field and its
+	 * 8 border copies, so doing it every frame costs more than the counter is worth.
+	 */
+	public var updateInterval:Float = 250;
+
+	/**
+	 * When the text was last refreshed.
+	 */
+	var lastUpdate:Float = 0;
+
+	/**
+	 * Highest memory use seen so far (only used on web).
+	 */
+	var webPeak:Float = 0;
+
 	public function new(x:Float, y:Float, color:Int, ?font:String):Void
 	{
 		super();
@@ -57,6 +73,10 @@ class FPS extends TextField
 			while (times[0] < now - 1000)
 				times.shift();
 
+			if (!visible || now - lastUpdate < updateInterval)
+				return;
+			lastUpdate = now;
+
 			var mem:Float;
 			var memPeak:Float;
 			#if !web
@@ -64,12 +84,14 @@ class FPS extends TextField
 			memPeak = Memory.getPeakUsage();
 			#else
 			mem = System.totalMemory;
-			memPeak = 0;
-			if (mem > memPeak)
-				memPeak = mem;
+			if (mem > webPeak)
+				webPeak = mem;
+			memPeak = webPeak;
 			#end
 
-			text = (visible) ? 'FPS: ${times.length}\nMEM: ${FlxStringUtil.formatBytes(mem)} / ${FlxStringUtil.formatBytes(memPeak)}' : '';
+			final newText:String = 'FPS: ${times.length}\nMEM: ${FlxStringUtil.formatBytes(mem)} / ${FlxStringUtil.formatBytes(memPeak)}';
+			if (newText != text)
+				text = newText;
 
 			textColor = (times.length < FlxG.drawFramerate * 0.5) ? 0xFFFF0000 : 0xFFFFFFFF;
 		});
@@ -91,6 +113,10 @@ class FPS extends TextField
 	{
 		for (border in borders)
 			border.visible = value;
+
+		if (value)
+			lastUpdate = 0;
+
 		return super.set_visible(value);
 	}
 
