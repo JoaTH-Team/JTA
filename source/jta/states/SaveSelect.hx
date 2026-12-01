@@ -15,8 +15,6 @@ import flixel.tweens.FlxTween;
 
 /**
  * One save slot on the save select menu.
- * Everything is code-drawn for now, so it can be swapped for real art later
- * (the border/inner boxes are the parts to replace).
  */
 class SaveCard extends FlxSpriteGroup
 {
@@ -176,10 +174,7 @@ class SaveCard extends FlxSpriteGroup
 }
 
 /**
- * The save select menu, between the main menu and the level select.
- *
- * Up/Down picks a file. On an empty file, Confirm starts a new game.
- * On a used file, Left/Right picks Continue or Erase; Erase asks for confirmation first.
+ * The save select menu.
  */
 class SaveSelect extends BaseState
 {

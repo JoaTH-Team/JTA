@@ -52,10 +52,6 @@ class TextUtil
 	/**
 	 * Makes a text in the game's style: current language's font, black outline.
 	 * Same order as `new FlxText()`, plus alignment and color.
-	 *
-	 * ```haxe
-	 * var title = TextUtil.make(0, 20, FlxG.width, 'Hello', 40, CENTER, FlxColor.YELLOW);
-	 * ```
 	 * @param x X position.
 	 * @param y Y position.
 	 * @param fieldWidth Width of the text box (0 = fit the text).

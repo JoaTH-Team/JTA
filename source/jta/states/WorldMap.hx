@@ -30,15 +30,9 @@ typedef MapNode =
 }
 
 /**
- * The overworld map, between the save select and the level select.
- *
+ * The world select menu.
  * The map is bigger than the screen and the camera follows the player as they walk between worlds.
  * Worlds come from `world.json` (`mapPosition`, `icon`, `hidden`), so new worlds show up on their own.
- *
- * Art (all in `images/menu/worldmap/`, drawn small and scaled up by `MAP_SCALE`):
- * - `map.png`  : the whole map. Node positions in `world.json` are in pixels of this image.
- * - `node.png` : 4 frames of 16x16: open, cleared, locked, coming soon.
- * - `path.png` : one dot of the path drawn between worlds.
  */
 class WorldMap extends BaseState
 {

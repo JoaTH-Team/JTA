@@ -90,7 +90,6 @@ class CreditRow extends FlxSpriteGroup
 
 /**
  * Lists the GitHub contributors of the game's repository, with their profile pictures.
- * Up/down to scroll, confirm to open someone's GitHub profile, cancel to go back.
  */
 class Credits extends BaseState
 {

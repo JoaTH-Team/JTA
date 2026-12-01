@@ -16,7 +16,7 @@ class PolymodErrorHandler
 		switch (error.code)
 		{
 			case MOD_MISSING_DIRECTORY:
-				trace('(WARNING)' + 'Tried to load a mod that was not installed: ${error.message}');
+				trace('(WARNING)' + ' Tried to load a mod that was not installed: ${error.message}');
 				WindowUtil.showAlert('Mod Load Error', error.message);
 
 			case MOD_MISSING_ID:

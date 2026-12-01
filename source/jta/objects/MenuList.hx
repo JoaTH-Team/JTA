@@ -28,16 +28,8 @@ typedef MenuOption =
 }
 
 /**
- * A vertical list of menu options, in the game's style:
- * the selected option turns yellow, slides in a little and has a dark bar behind it.
- *
- * Handles up/down (wrapping) and confirm by itself, so a menu only has to say what each option does:
- * ```haxe
- * var menu = new MenuList(70, 300);
- * menu.addOption(Locale.getMenu("$RESUME"), close);
- * menu.addOption(Locale.getMenu("$RETURN"), () -> transitionState(new WorldMap()), 'cancel');
- * add(menu);
- * ```
+ * A simple vertical list of menu options.
+ * Handles up/down (wrapping) and confirm by itself, so a menu only has to say what each option does.
  * Back/cancel isn't handled here, since what it does depends on the menu.
  */
 class MenuList extends FlxTypedGroup<FlxSprite>
