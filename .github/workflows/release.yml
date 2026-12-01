@@ -87,35 +87,35 @@ jobs:
             export/release/${{ matrix.target }}/obj/
           key: cache-${{ matrix.target }}-release
 
-      - name: Set Cache Status | In Windows
-        id: cache-status-windows
-        if: matrix.target == 'windows'
-        run: echo CACHE_HIT=${{ steps.cache-build-restore.outputs.cache-hit }} | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8
-        shell: powershell
-
-      - name: Set Cache Status | In Unix
-        id: cache-status-unix
-        if: matrix.target != 'windows'
-        run: echo "CACHE_HIT=${{ steps.cache-build-restore.outputs.cache-hit }}" >> $GITHUB_ENV
-
       - name: Install dependencies
         if: matrix.target == 'linux'
         run: sudo apt-get update && sudo apt-get install -y gcc-multilib g++-multilib
 
+      - name: Restore Libraries
+        id: cache-libs
+        uses: actions/cache@v4
+        with:
+          path: .haxelib/
+          key: libs-v1-${{ matrix.target }}-${{ hashFiles('haxelibs.json') }}
+
       - name: Installing Libraries
-        run: haxe --interp -cp ./actions/libs-installer -D analyzer-optimize -main Main
+        if: steps.cache-libs.outputs.cache-hit != 'true'
+        run: |
+          haxe --interp -cp ./actions/libs-installer -D analyzer-optimize -main Main
+          haxelib run libhxcpp setup
 
-      - name: Setup hxcpp | In Windows
-        if: matrix.target == 'windows'
-        run: haxelib git hxcpp https://github.com/Joalor64/hxcpp.git --quiet && haxelib run lime rebuild hxcpp -verbose
-        shell: cmd
-
-      - name: Setup hxcpp | In Unix
-        if: matrix.target != 'windows'
-        run: haxelib git hxcpp https://github.com/Joalor64/hxcpp.git --quiet && haxelib run lime rebuild hxcpp -verbose
+      - name: Setup hxcpp
+        if: steps.cache-libs.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          cd "$(haxelib libpath libhxcpp)"
+          if [ ! -f hxcpp.n ]; then
+            cd tools/hxcpp
+            haxe compile.hxml
+          fi
 
       - name: Rebuild extension-webm
-        if: matrix.target == 'windows' || matrix.target == 'macos' || matrix.target == 'linux'
+        if: (matrix.target == 'windows' || matrix.target == 'macos' || matrix.target == 'linux') && steps.cache-libs.outputs.cache-hit != 'true'
         run: haxelib run lime rebuild extension-webm ${{ matrix.target }}
 
       - name: Fix extension-webm naming for ARM64

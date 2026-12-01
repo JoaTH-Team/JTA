@@ -16,12 +16,12 @@ Do these once, after setting up your platform below (C++ tools, Android SDK, etc
     ```bash
     haxe -cp ./actions/libs-installer -D analyzer-optimize -main Main --interp
     ```
-2. Install the game's version of `hxcpp` and build its tools:
+2. Set up [`libhxcpp`](https://github.com/openfl/libhxcpp), the C++ runtime the game uses (it was installed in step 1). This makes everything that asks for `hxcpp` use it instead:
     ```bash
-    haxelib git hxcpp https://github.com/Joalor64/hxcpp.git --quiet
-    haxelib run lime rebuild hxcpp
+    haxelib run libhxcpp setup
     ```
-    * This one takes a while.
+    * This only affects the `JTA` folder, so your other Haxe projects keep using regular `hxcpp`.
+    * To switch the `JTA` folder back to `hxcpp`, run `haxelib run libhxcpp off`.
 3. **Desktop only** (Windows, Linux, macOS): rebuild the video extension for your platform. Use `windows`, `linux` or `mac`:
     ```bash
     haxelib run lime rebuild extension-webm windows

@@ -17,7 +17,7 @@
             "type": "haxelib"
         },
         {
-            "name": "hxcpp",
+            "name": "libhxcpp",
             "type": "haxelib"
         },
         {
