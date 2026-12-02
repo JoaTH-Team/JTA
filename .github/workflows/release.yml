@@ -24,7 +24,7 @@ jobs:
 
           - target: macos
             title: macOS
-            runs-on: macos-15
+            runs-on: macos-latest
             artifact_path: build.tar.gz
             artifact_name: macOSBuild
 
@@ -48,7 +48,7 @@ jobs:
 
           - target: ios
             title: iOS
-            runs-on: macos-15
+            runs-on: macos-latest
             artifact_path: export/release/ios/build/Release-iphoneos/*.ipa
             artifact_name: iOSBuild
           EOF
