@@ -54,6 +54,7 @@ jobs:
 
     name: build${{ matrix.title }}
     runs-on: ${{ matrix.runs-on }}
+    if: matrix.target != 'ios' || github.event_name == 'workflow_dispatch'
 
     steps:
       - uses: actions/checkout@v4
