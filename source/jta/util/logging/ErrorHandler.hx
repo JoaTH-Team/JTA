@@ -118,10 +118,6 @@ class ErrorHandler
 
 	/**
 	 * Shows the error popup, then closes the game.
-	 *
-	 * On Android the popup is asynchronous, so closing straight away would kill
-	 * the app before the player ever sees it. There, the game closes when the
-	 * player taps OK instead.
 	 */
 	@:noCompletion
 	private static function showErrorAndExit(title:String, message:String):Void

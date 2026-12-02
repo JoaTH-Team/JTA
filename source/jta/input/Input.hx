@@ -117,7 +117,6 @@ class Input
 
 	/**
 	 * Checks if the input associated with the given tag is in the specified state.
-	 *
 	 * The tag can be an action (`'jump'`), a key or gamepad button name (`'F5'`, `'A'`), or `'any'`.
 	 * On mobile, the on-screen buttons for that action count too.
 	 * @param tag The action name to check.

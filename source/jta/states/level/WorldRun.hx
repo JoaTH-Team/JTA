@@ -2,7 +2,6 @@ package jta.states.level;
 
 /**
  * Keeps track of "Play All Levels" runs, where every level of a world is played back to back.
- *
  * `Level.finishLevel()` asks this for the next level. Menus call `stop()` when they open,
  * so quitting a run from the pause menu, game over screen, etc. always ends it.
  */

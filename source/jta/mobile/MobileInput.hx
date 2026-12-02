@@ -8,23 +8,17 @@ import jta.mobile.VirtualButton;
 
 /**
  * Handles virtual touchscreen controls.
- *
- * Layouts are computed from the button size and screen size, so changing
- * `buttonSize`, `utilSize`, `margin` or `spacing` keeps everything on screen
- * and non-overlapping.
  */
 class MobileInput extends FlxTypedGroup<VirtualButton>
 {
 	/**
 	 * Every live control layout, oldest first. The last one is the active one.
-	 * Using a stack (instead of a single "previous" pointer) keeps things
-	 * correct no matter what order states and substates get destroyed in.
 	 */
 	static var instances:Array<MobileInput> = [];
 
 	/**
-	 * Currently active mobile input manager (the most recently created one
-	 * that is still alive). Input.hx uses this to query touchscreen controls.
+	 * Currently active mobile input manager.
+	 * Used by `Input` to query touchscreen controls.
 	 */
 	public static var activeInstance(get, never):Null<MobileInput>;
 
@@ -301,11 +295,6 @@ class MobileInput extends FlxTypedGroup<VirtualButton>
 
 	/**
 	 * Shows the standard gameplay layout.
-	 *
-	 * Left/right in the bottom-left, run (B) and jump (A) in the bottom-right,
-	 * pause at the top centre (the HUD uses both top corners), and a
-	 * contextual interact button above the arrows that only appears when
-	 * the player is standing on something interactable.
 	 */
 	public function setupGameplay():Void
 	{
@@ -372,8 +361,7 @@ class MobileInput extends FlxTypedGroup<VirtualButton>
 	}
 
 	/**
-	 * Sets up a full d-pad menu layout (for menus such as Settings that
-	 * use both up/down and left/right).
+	 * Sets up a full d-pad menu layout.
 	 * @param showCancel Whether to show the B (cancel) button.
 	 */
 	public function setupMenuFull(?showCancel:Bool = true):Void

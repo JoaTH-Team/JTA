@@ -26,17 +26,14 @@ typedef LibraryConfig =
 }
 
 /**
- * The Main class is designed specifically for use with GitHub Actions.
- * Its purpose is to install libraries specified in a configuration file (`haxelibs.json`)
- * without their dependencies.
+ * Installs the libraries listed in `haxelibs.json` into the project's local `.haxelib` folder,
+ * without their dependencies. Used by the GitHub Actions workflows and the compiling guide.
  */
 class Main
 {
 	/**
-	 * The main function is the entry point of the program.
-	 * It checks for the existence of the `.haxelib` directory, creating it if it does not exist.
-	 * Then it reads the `haxelibs.json` configuration file, parses it, and installs each library
-	 * according to its specified type, using the appropriate commands while skipping dependencies.
+	 * Creates the `.haxelib` folder if needed, installs every library in `haxelibs.json`,
+	 * then points `hxcpp` at libhxcpp if it was installed.
 	 */
 	public static function main():Void
 	{
@@ -44,18 +41,23 @@ class Main
 		if (!FileSystem.exists('.haxelib'))
 			runCommand(['haxelib', 'newrepo', '--quiet', '--never']);
 
-		// Read and parse the hmm.json configuration file
+		// Read and parse the haxelibs.json configuration file
 		final config:HmmConfig = Json.parse(File.getContent('./haxelibs.json'));
 
 		// Options to run with the commands
 		final options:Array<String> = ['--quiet', '--never', '--skip-dependencies'];
 
+		var hasLibhxcpp:Bool = false;
+
 		// Iterate over each library dependency in the configuration
 		for (lib in config.dependencies)
 		{
-			// Skip hxcpp to set up the git one on our own
+			// The game uses libhxcpp, which stands in for hxcpp, so plain hxcpp is never installed
 			if (lib.name == 'hxcpp')
 				continue;
+
+			if (lib.name == 'libhxcpp')
+				hasLibhxcpp = true;
 
 			switch (lib.type)
 			{
@@ -85,22 +87,44 @@ class Main
 			}
 		}
 
+		// Point hxcpp at libhxcpp, so Lime and every library that asks for hxcpp use it.
+		if (hasLibhxcpp)
+			runCommand(['haxelib', 'run', 'libhxcpp', 'setup']);
+
 		// List installed haxelib packages
 		runCommand(['haxelib', 'list']);
+
+		if (failed.length > 0)
+		{
+			Sys.println(AnsiColors.red('\nThese commands failed, so some libraries may be missing:'));
+			for (command in failed)
+				Sys.println(AnsiColors.red('  $command'));
+		}
 	}
 
 	/**
+	 * Commands that failed, listed again at the end so they don't get lost in the log.
+	 */
+	static final failed:Array<String> = [];
+
+	/**
 	 * Executes a system command with the provided arguments.
+	 * A failure is printed in red and listed again at the end.
 	 * @param args The command and its arguments to be executed.
 	 */
 	public static function runCommand(args:Array<String>):Void
 	{
 		final command:String = args.join(' ');
 
-		if (command != AnsiColors.yellow(command))
-			Sys.println(AnsiColors.yellow(command));
+		Sys.println(AnsiColors.yellow(command));
 
-		Sys.command(args.shift(), args);
+		final exitCode:Int = Sys.command(args.shift(), args);
+
+		if (exitCode != 0)
+		{
+			Sys.println(AnsiColors.red('Failed (exit code $exitCode): $command'));
+			failed.push(command);
+		}
 	}
 }
 

@@ -156,7 +156,7 @@ class LevelRegistry
 
 	/**
 	 * Gets the visible levels of one world, in play order.
-	 * @param worldId The world ID (e.g. `world1`).
+	 * @param worldId The world ID.
 	 * @return The level IDs.
 	 */
 	public static function listLevelsInWorld(worldId:String):Array<String>
@@ -186,9 +186,9 @@ class LevelRegistry
 	}
 
 	/**
-	 * Gets the world a level belongs to (the first part of its ID).
-	 * @param levelId The level ID (e.g. `world1/lev2`).
-	 * @return The world ID (e.g. `world1`).
+	 * Gets the world a level belongs to.
+	 * @param levelId The level ID.
+	 * @return The world ID.
 	 */
 	public static function getWorldOf(levelId:String):String
 	{

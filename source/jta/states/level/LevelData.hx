@@ -62,8 +62,7 @@ typedef TileProperty =
 /**
  * The contents of `assets/levels/<world>/<level>/level.json`.
  * Every field except `name` is optional.
- *
- * The level's ID is its folder path, e.g. `world1/lev1`.
+ * The level's ID is its folder path.
  * Next to `level.json`, the loader looks for `map.csv`, `objects.csv` and (optionally) `background.csv`.
  */
 typedef LevelData =

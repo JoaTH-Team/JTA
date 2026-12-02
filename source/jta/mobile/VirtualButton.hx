@@ -7,17 +7,6 @@ import flixel.input.touch.FlxTouch;
 
 /**
  * A virtual touchscreen button.
- *
- * The button's `action` is the logical input action it represents,
- * while `imageName` controls which button graphic is displayed.
- *
- * This allows the same A graphic to represent both `jump` in gameplay
- * and `confirm` in menus.
- *
- * Input state is tracked per button (not per touch), so sliding a finger
- * onto a button counts as a press and sliding off counts as a release.
- * The state is refreshed once per frame by `MobileInput`'s plugin, right
- * after Flixel updates its touch input and before the state updates.
  */
 class VirtualButton extends FlxSprite
 {
@@ -63,14 +52,13 @@ class VirtualButton extends FlxSprite
 
 	/**
 	 * Whether the input state has been sampled at least once. On the first
-	 * sample, a finger that is already resting on the button (e.g. held over
-	 * from the previous screen) does not count as a fresh press.
+	 * sample, a finger that is already resting on the button does not count as a fresh press.
 	 */
 	var initialized:Bool = false;
 
 	/**
-	 * Set when a finger was already resting on the button when it appeared
-	 * (or was re-shown). The button ignores that finger until it lifts off or
+	 * Set when a finger was already resting on the button when it appeared.
+	 * The button ignores that finger until it lifts off or
 	 * slides away, so e.g. resuming from the pause menu with A doesn't make
 	 * the player jump with the gameplay A button underneath.
 	 */
