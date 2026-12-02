@@ -8,14 +8,16 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
-    permissions:
-      contents: read
-      actions: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
+  targets:
+    name: Pick Targets
+    runs-on: ubuntu-latest
+    outputs:
+      include: ${{ steps.targets.outputs.include }}
+    steps:
+      - name: Pick Targets
+        id: targets
+        run: |
+          cat > targets.yml <<'EOF'
           - target: windows
             title: Windows
             runs-on: windows-latest
@@ -33,7 +35,7 @@ jobs:
             runs-on: ubuntu-latest
             artifact_path: build.tar.gz
             artifact_name: linuxBuild
-          
+
           - target: html5
             title: HTML5
             runs-on: ubuntu-latest
@@ -51,10 +53,28 @@ jobs:
             runs-on: macos-15
             artifact_path: export/debug/ios/build/Debug-iphoneos/*.ipa
             artifact_name: iOSBuild
+          EOF
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            filter='.'
+          else
+            filter='map(select(.target != "ios"))'
+          fi
+
+          echo "include=$(yq -o=json -I=0 "$filter" targets.yml)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: targets
+    permissions:
+      contents: read
+      actions: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.targets.outputs.include) }}
 
     name: build${{ matrix.title }}
     runs-on: ${{ matrix.runs-on }}
-    if: matrix.target != 'ios' || github.event_name == 'workflow_dispatch'
 
     steps:
       - uses: actions/checkout@v4
@@ -130,9 +150,6 @@ jobs:
           elif [ -f ".haxelib/extension-webm/git/ndll/Mac64/extension-webm.ndll" ]; then
             cp .haxelib/extension-webm/git/ndll/Mac64/extension-webm.ndll .haxelib/extension-webm/git/ndll/MacArm64/extension-webm.ndll
           fi
-
-      - name: Create Version Tag
-        run: echo "${{ github.run_id }}" > VERSION
 
       - name: Setup Lime (Android)
         if: matrix.target == 'android'
